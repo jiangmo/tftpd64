@@ -2,6 +2,9 @@ name: Build Tftpd64 Simplified Chinese
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - codex/zh-cn-localization
 
 permissions:
   contents: read
