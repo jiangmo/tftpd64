@@ -20,7 +20,7 @@ static SOCKET    sService;
 char szConsoleHost[32] = "127.0.0.1";
 
 
-			  
+
 // id of system Menu (SYSMENU)
 enum { IDM_TFTP_HIDE = 0x1000, IDM_TFTP_EXPLORER, IDM_STOP_SERVICES, IDM_START_SERVICES, IDM_RESTART_SERVICES };     // should be under 0xF000
 
@@ -34,7 +34,7 @@ int n;
 HWND hCBWnd = GetDlgItem (hDbgMainWnd, IDC_CB_DIR);
   szActiveDirectory[0]=0;
   n = ComboBox_GetCurSel (hCBWnd);
-   if (     n!=CB_ERR  
+   if (     n!=CB_ERR
         &&  ComboBox_GetLBTextLen (hCBWnd, n) < nSize -1  )
    {
       int len = ComboBox_GetLBText (hCBWnd, n, szActiveDirectory);
@@ -55,28 +55,28 @@ return NULL;
 /* The control of the edit box IDC_CB_DIR            */
 /* just intercept ESC & ENTER Key from edit box ctrl */
 /* ------------------------------------------------- */
-static WNDPROC lpfnCBDirEditWndProc; // original wndproc for the combo box 
-LRESULT CALLBACK CBDirSubClassProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) 
-{ 
+static WNDPROC lpfnCBDirEditWndProc; // original wndproc for the combo box
+LRESULT CALLBACK CBDirSubClassProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
 HWND hwndMain = GetParent (GetParent (hwnd));
-    switch (msg) 
-    { 
-        case WM_KEYDOWN: 
-            break;  
-        case WM_KEYUP: 
-        case WM_CHAR: 
-            switch (wParam) 
-            { 
+    switch (msg)
+    {
+        case WM_KEYDOWN:
+            break;
+        case WM_KEYUP:
+        case WM_CHAR:
+            switch (wParam)
+            {
 				// send message to main evant loop
-                case VK_TAB: 
-                case VK_ESCAPE: SendMessage(hwndMain, WM_ESC_EDITBOX, 0, (LPARAM) hwnd); 
+                case VK_TAB:
+                case VK_ESCAPE: SendMessage(hwndMain, WM_ESC_EDITBOX, 0, (LPARAM) hwnd);
 					            return 0;
-                case VK_RETURN: SendMessage(hwndMain, WM_ENTER_EDITBOX, 0, (LPARAM) hwnd); 
-                                return 0; 
-            } 
-    } 
-    // Call the original window procedure for default processing. 
-    return CallWindowProc(lpfnCBDirEditWndProc, hwnd, msg, wParam, lParam); 
+                case VK_RETURN: SendMessage(hwndMain, WM_ENTER_EDITBOX, 0, (LPARAM) hwnd);
+                                return 0;
+            }
+    }
+    // Call the original window procedure for default processing.
+    return CallWindowProc(lpfnCBDirEditWndProc, hwnd, msg, wParam, lParam);
 }  // CBDirSubClassProc
 
 
@@ -96,7 +96,7 @@ static int comp (const struct S_IPAddressEntry *a, const struct S_IPAddressEntry
 }
 
 
-struct S_If 
+struct S_If
 {
 	char  *descr;
 	char  *addr;
@@ -108,7 +108,7 @@ HWND hCBWnd = GetDlgItem (hWnd, IDC_CB_IP);	// combo box
 int Ark=0 ;
 static struct S_If sif [MAX_IP_ADDR];
 DWORD nService;
-char *szFind;	// string to be put on top 
+char *szFind;	// string to be put on top
 
 
    // get the string to be match --> will be put on top
@@ -132,7 +132,7 @@ char *szFind;	// string to be put on top
 	   ComboBox_ResetContent (hCBWnd);
 
 
-	   // sort address 
+	   // sort address
 	   qsort (pIf->addr, pIf->nb_addr, sizeof pIf->addr[0], (int (*)(const void*, const void*)) comp);
 
 	   // translate list coming from service to a string
@@ -145,18 +145,18 @@ char *szFind;	// string to be put on top
 		   ComboBox_AddItemData (hCBWnd, & sif[Ark]);
 
 	   }
-	   SetDlgItemText (hWnd, IDC_TXT_ADDRESS, pIf->nb_addr>=2 ? "Server interfaces" : "Server interface" );
+	   SetDlgItemText (hWnd, IDC_TXT_ADDRESS, "服务器接口" );
 	   // Settings button can be safely allowed
 	   Button_Enable (GetDlgItem (hWnd, IDC_SETTINGS_BUTTON), TRUE);
    } // pIf not NULL
 
    // Display current active address or the first one (add check szFind[0]!=0...)
-   
+
    if (szFind != NULL  &&  szFind[0]!=0)
    {int maxitems = ComboBox_GetCount (hCBWnd);
 		 for ( Ark=0 ; Ark<maxitems &&  strcmp (sif [Ark].addr, szFind)!=0; Ark++ ) ;
 		 // bind address has not been found -> add it
-		 if (Ark>=maxitems  &&  Ark<SizeOfTab (sif)) 
+		 if (Ark>=maxitems  &&  Ark<SizeOfTab (sif))
 		 {
 			 sif[Ark].addr = _strdup (szFind);
 			 sif[Ark].descr = _strdup ("Bad Interface");
@@ -177,8 +177,8 @@ POINT pt={5,5};
     // code copied from MSDN "Creating a Combo Box Toolbar"
 	hWndCBBox = GetDlgItem (hMainWnd, nId);
 	hWndEdit = ChildWindowFromPoint(hWndCBBox, pt);
-    // lpfnCBDirEditWndProc = (WNDPROC) SetWindowLong (hWndEdit, GWL_WNDPROC, (DWORD) cbk); 
-    lpfnCBDirEditWndProc = (WNDPROC) SetWindowLongPtr (hWndEdit, GWLP_WNDPROC,(LONG_PTR) cbk); 
+    // lpfnCBDirEditWndProc = (WNDPROC) SetWindowLong (hWndEdit, GWL_WNDPROC, (DWORD) cbk);
+    lpfnCBDirEditWndProc = (WNDPROC) SetWindowLongPtr (hWndEdit, GWLP_WNDPROC,(LONG_PTR) cbk);
 return 0;
 } // SubClassCombo
 
@@ -209,7 +209,7 @@ int         Rc;
        case IDC_CB_IP :
            if (HIWORD(wParam) == CBN_SELCHANGE)
            {HWND hCBWnd = (HWND) lParam;
-            int n = ComboBox_GetCurSel (hCBWnd); 
+            int n = ComboBox_GetCurSel (hCBWnd);
 		    struct S_If *pif = (struct S_If *) ComboBox_GetItemData (hCBWnd, n);
             CopyTextToClipboard (pif->addr);
            }
@@ -218,14 +218,14 @@ int         Rc;
        case IDC_ABOUT_BUTTON :
            OpenNewDialogBox (hWnd,
                              IDD_DIALOG_ABOUT,
-                             (DLGPROC) AboutProc, 
-                             0, 
+                             (DLGPROC) AboutProc,
+                             0,
                              NULL );
            break;
 
        case IDC_SHDIR_BUTTON :
            // Ask directory content to the service
-		   // dialog window will be displayed once the 
+		   // dialog window will be displayed once the
 		   // message C_REPLY_DIRECTORY_CONTENT is rcvd
            Gui_RequestListDirectory (sService);
            break;
@@ -240,12 +240,12 @@ int         Rc;
 		   // Rc contains the services to be restarted
             Rc = OpenNewDialogBox (hWnd,
                                    IDD_DIALOG_SETTINGS,
-                                   (DLGPROC) SettingsProc, 
+                                   (DLGPROC) SettingsProc,
 							       0, NULL);
 			// TFTP client service has flapped --> managed by the GUI
-			if (Rc & TFTPD32_TFTP_CLIENT)   
-			    TR_ChgTabControl (hWnd, 
-								  TFTPD32_TFTP_CLIENT, 
+			if (Rc & TFTPD32_TFTP_CLIENT)
+			    TR_ChgTabControl (hWnd,
+								  TFTPD32_TFTP_CLIENT,
 								  sGuiSettings.uServices & TFTPD32_TFTP_CLIENT ? SERVICE_RUNNING : SERVICE_STOPPED);
 			// if other services has been changed, it will be managed by the console thread
              break;
@@ -279,17 +279,17 @@ int         Rc;
 	  // DHCP controls
       case IDC_DHCP_OK :
                if (Gui_DHCPSaveConfig (hWnd))
-                  CMsgBox (hWnd, "DHCP Configuration has been saved", APPLICATION, MB_OK);
+                  CMsgBox (hWnd, "DHCP 配置已保存", APPLICATION, MB_OK);
                PostMessage (hWnd, WM_SAVE_DHCP_SETTINGS, 0, 0);
                break;
 #endif
 
       case ID_DELETE_ASSIGNATION :
-           { 
+           {
 		     HWND    hListV   = GetDlgItem (hWnd, IDC_LV_DHCP);
 			 int  Ark;
 			 // bug fixed by Colin : do nothing unless GetNextItem is successful
-             if ( (Ark = ListView_GetNextItem (hListV, -1, LVNI_FOCUSED)) != -1) 
+             if ( (Ark = ListView_GetNextItem (hListV, -1, LVNI_FOCUSED)) != -1)
 			 {LVITEM LvItem;
 			 	 LvItem.iItem = Ark;
 				 LvItem.iSubItem =0;
@@ -328,7 +328,7 @@ int         Rc;
 				 PostMessage (hWnd, WM_TFTP_TRANFSER_TO_KILL, 0, LvItem.lParam);
 		   }
 		   break;
-	   
+
 
    } // switch message
 return FALSE;
@@ -352,8 +352,8 @@ HWND        hSSWindow;
        // should return TRUE
        return pnmh->code==NM_CUSTOMDRAW;
     }
-   
-	
+
+
    switch ( wItem )
     {
 	   // tab view
@@ -402,7 +402,7 @@ HWND        hSSWindow;
 					   return TRUE;
 
 				case LVN_COLUMNCLICK :  // unused
-						ListView_SortItems (GetDlgItem (hDlgWnd, IDC_LV_TFTP), CompareStringFunc, pnmh);					
+						ListView_SortItems (GetDlgItem (hDlgWnd, IDC_LV_TFTP), CompareStringFunc, pnmh);
 						break;
 
 				case NM_RCLICK: // pop a drop down menu
@@ -450,34 +450,34 @@ HWND hNW;
 return 0;
 }  // Gui_CreateAndSubClassBckgWnd
 
- 
+
 
 static const struct S_LVHeader tColDhcp [] =
 {
-	{ LVCFMT_LEFT,     90, "allocated at" },
+	{ LVCFMT_LEFT,     90, "分配时间" },
 	{ LVCFMT_LEFT,	  100, "IP" },
 	{ LVCFMT_LEFT,    100, "MAC" },
-	{ LVCFMT_LEFT,     90, "renew at" },
+	{ LVCFMT_LEFT,     90, "续租时间" },
 };
 static const struct S_LVHeader tColTftp[] =
 {
-    { LVCFMT_LEFT,    120, "peer" },
-    { LVCFMT_LEFT,	  100, "file" },
-    { LVCFMT_LEFT,     60, "start time" },
-    { LVCFMT_CENTER,   55, "progress" },
-    { LVCFMT_RIGHT,    80, "bytes" },
-    { LVCFMT_RIGHT,    80, "total" },
-    { LVCFMT_RIGHT,    50, "timeouts" },
+    { LVCFMT_LEFT,    120, "对端" },
+    { LVCFMT_LEFT,	  100, "文件" },
+    { LVCFMT_LEFT,     60, "开始时间" },
+    { LVCFMT_CENTER,   55, "进度" },
+    { LVCFMT_RIGHT,    80, "字节数" },
+    { LVCFMT_RIGHT,    80, "总计" },
+    { LVCFMT_RIGHT,    50, "超时次数" },
 };
 static const struct S_LVHeader tColsysLog [] =
 {
-	{ LVCFMT_LEFT,    250, "text" },
-	{ LVCFMT_LEFT,	  100, "from" },
-	{ LVCFMT_LEFT,    100, "date" },
+	{ LVCFMT_LEFT,    250, "内容" },
+	{ LVCFMT_LEFT,	  100, "来源" },
+	{ LVCFMT_LEFT,    100, "日期" },
 };
 static const struct S_LVHeader tColDNS [] =
 {
-	{ LVCFMT_LEFT,    150, "hostname" },
+	{ LVCFMT_LEFT,    150, "主机名" },
 	{ LVCFMT_LEFT,	  100, "ipv4" },
 	{ LVCFMT_LEFT,    100, "ipv6" },
 };
@@ -492,7 +492,7 @@ int Tftpd32InitGui (HWND hWnd, HICON *phIcon, HMENU *phMenu)
     Gui_RequestWorkingDir (sService);
 
 	// WM_RESIZE_MAIN_WINDOW
-   // Inits Windows : Register our (beautiful) Icon 
+   // Inits Windows : Register our (beautiful) Icon
      *phIcon = LoadIcon  (GetWindowInstance(hWnd), MAKEINTRESOURCE (IDI_TFTPD32));
      // SetClassLong (hWnd, GCL_HICON, (LONG) *phIcon );
      SetClassLongPtr (hWnd, GCLP_HICON, (LONG_PTR) *phIcon );
@@ -502,24 +502,24 @@ int Tftpd32InitGui (HWND hWnd, HICON *phIcon, HMENU *phMenu)
      {
         AppendMenu (*phMenu, MF_SEPARATOR, 0, NULL);
 #ifdef STANDALONE_EDITION
-        AppendMenu (*phMenu, MF_STRING, IDM_TFTP_HIDE, "Hide Window");
+        AppendMenu (*phMenu, MF_STRING, IDM_TFTP_HIDE, "隐藏窗口");
 #endif
-        AppendMenu (*phMenu, MF_STRING, IDM_TFTP_EXPLORER, "Open TFTP directory");
+        AppendMenu (*phMenu, MF_STRING, IDM_TFTP_EXPLORER, "打开 TFTP 目录");
 #ifdef SERVICE_EDITION
         AppendMenu (*phMenu, MF_SEPARATOR, 0, NULL);
-        AppendMenu (*phMenu, MF_STRING, IDM_RESTART_SERVICES, "Restart Tftpd32 services");
+        AppendMenu (*phMenu, MF_STRING, IDM_RESTART_SERVICES, "重新启动 Tftpd64 服务");
 #endif
      }
 
      // Create fixed Tabs and select The items to be displayed
 	 // for local tabs (tftp client & event viewer use the settings)
      TR_ChgTabControl (hWnd, TFTPD32_NONE, SERVICE_RUNNING);
-	 if (sGuiSettings.uServices & TFTPD32_TFTP_CLIENT) 
+	 if (sGuiSettings.uServices & TFTPD32_TFTP_CLIENT)
 		 TR_ChgTabControl (hWnd, TFTPD32_TFTP_CLIENT, SERVICE_RUNNING);
 
-     // Call the resize window. 
+     // Call the resize window.
      // Hmm its done in RetrievWindowPos : To be removed ???
-     TR_ResizeWindow (hWnd, TRUE); 
+     TR_ResizeWindow (hWnd, TRUE);
 
      // restore Tftpd32 size
      Tftpd32RetrieveWindowPos (hWnd);
@@ -581,12 +581,12 @@ TC_ITEM TabCtrlItem;
   	pif = (struct S_If *) lpdis->itemData;
 
     if (TabMask==0)
-	    bDisabled = (  sGuiSettings.szTftpLocalIP[0]!=0 
-		              && ! (   lstrcmp (sGuiSettings.szTftpLocalIP, pif->addr)==0  
+	    bDisabled = (  sGuiSettings.szTftpLocalIP[0]!=0
+		              && ! (   lstrcmp (sGuiSettings.szTftpLocalIP, pif->addr)==0
 					        || lstrcmp (sGuiSettings.szTftpLocalIP, pif->descr)==0) );
 	else if (TabMask==2)
-	    bDisabled = (  sGuiSettings.szDHCPLocalIP[0]!=0 
-		              && ! (   lstrcmp (sGuiSettings.szDHCPLocalIP, pif->addr)==0  
+	    bDisabled = (  sGuiSettings.szDHCPLocalIP[0]!=0
+		              && ! (   lstrcmp (sGuiSettings.szDHCPLocalIP, pif->addr)==0
 					        || lstrcmp (sGuiSettings.szDHCPLocalIP, pif->descr)==0) );
 
 
@@ -594,19 +594,19 @@ TC_ITEM TabCtrlItem;
     GetTextMetrics(lpdis->hDC, &tm);
     y = (lpdis->rcItem.bottom + lpdis->rcItem.top - tm.tmHeight) / 2;
     x = LOWORD(GetDialogBaseUnits());
-	
+
 
 	if (bDisabled)
 	{
 	   // display the passive interfaces in light blue if cursor is on it otherwise in light gray
-	   newTextColor = ( (lpdis->itemState & (ODS_COMBOBOXEDIT | ODS_SELECTED)) == ODS_SELECTED ) ? 
-						RGB(0xA0, 0xA0, 0xFF) : RGB(0xB0, 0xB0, 0xB0);   
+	   newTextColor = ( (lpdis->itemState & (ODS_COMBOBOXEDIT | ODS_SELECTED)) == ODS_SELECTED ) ?
+						RGB(0xA0, 0xA0, 0xFF) : RGB(0xB0, 0xB0, 0xB0);
 	   oldTextColor = SetTextColor(lpdis->hDC, newTextColor);
 	}
 	else
 	{
 	   // display the active interface in blue if cursor is on it otherwise in black
-	   newTextColor = ( (lpdis->itemState & (ODS_COMBOBOXEDIT | ODS_SELECTED)) == ODS_SELECTED ) ? 
+	   newTextColor = ( (lpdis->itemState & (ODS_COMBOBOXEDIT | ODS_SELECTED)) == ODS_SELECTED ) ?
 							RGB(0x00, 0x00, 0xFF) : RGB(0x00, 0x00, 0x00);   // black
 	   oldTextColor = SetTextColor(lpdis->hDC, newTextColor);
 	}
@@ -670,7 +670,7 @@ int       Rc;
             // this command will remove the taskbar entry in a while
               SetTimer (hWnd, WM_TIMER_HIDE_MAIN_WND,  2000, NULL);
               SetTimer (hWnd, WM_TIMER_REPOS_MAIN_WND, 1000, NULL);
-           }           
+           }
            SetTimer (hWnd, WM_FREEMEM, 2000, NULL);
 
 			Gui_AskTFTPSettings (sService);
@@ -696,15 +696,15 @@ int       Rc;
 #endif
             else
 				WSAAsyncSelect (sService, hWnd, WM_RECV_FROM_THREAD, FD_READ | FD_CLOSE);
-            break;           
+            break;
 
 	   case WM_SOCKET_CLOSED :
-		   CMsgBox (hWnd, "Tftpd32 service has ended\nThis session will terminate", "Tftpd32", MB_OK | MB_ICONEXCLAMATION);
+		   CMsgBox (hWnd, "Tftpd64 服务已停止\n当前会话将退出", "Tftpd64", MB_OK | MB_ICONEXCLAMATION);
 		   PostMessage (hWnd, WM_CLOSE, 0, 0);
 		   break;
 
 	   case WM_SOCKET_ERROR :
-		   CMsgBox (hWnd, "Tftpd32 has been disconnected from the service\nThis session will terminate", "Tftpd32", MB_OK | MB_ICONEXCLAMATION);
+		   CMsgBox (hWnd, "Tftpd64 已与服务断开连接\n当前会话将退出", "Tftpd64", MB_OK | MB_ICONEXCLAMATION);
 		   PostMessage (hWnd, WM_CLOSE, 0, 0);
 		   break;
 
@@ -729,8 +729,8 @@ int       Rc;
 
       case WM_TFTP_TRANFSER_TO_KILL :
           Gui_AbortTftpTransfer (sService, (DWORD) lParam);
-          break; 
-          
+          break;
+
       case WM_TFTP_CHG_WORKING_DIR :
           Gui_ChangeWorkingDirectory (sService, sGuiSettings.szWorkingDirectory);
           // Ask console which is current directory
@@ -743,14 +743,14 @@ int       Rc;
           lstrcpy (sGuiSettings.szWorkingDirectory, sGuiSettings.szBaseDirectory);
           Gui_RequestWorkingDir (sService);
 		  // GUI has to manage TFTP CLIENT tab -> no necessary to inform service part
-	      TR_ChgTabControl (hWnd, TFTPD32_TFTP_CLIENT, 
+	      TR_ChgTabControl (hWnd, TFTPD32_TFTP_CLIENT,
 							 sGuiSettings.uServices & TFTPD32_TFTP_CLIENT ? SERVICE_RUNNING : SERVICE_STOPPED);
           break;
-      
+
       case WM_SAVE_DHCP_SETTINGS :
           Gui_SaveDhcpSettings (sService, & sGuiParamDHCP);
           break;
-          
+
       case WM_DELETE_ASSIGNATION :
           Gui_SuppressDHCPAllocation (sService, (unsigned int) lParam  );
           break;
@@ -763,7 +763,7 @@ int       Rc;
 		  Gui_StartAllServices (sService);
 		  break;
 
-	  // The edit box of the combo box IDC_CB_DIR has been modified 
+	  // The edit box of the combo box IDC_CB_DIR has been modified
 	  // Change working directory
       case WM_ENTER_EDITBOX :
 		  {char sz [MAX_PATH];
@@ -771,16 +771,16 @@ int       Rc;
 			   GetWindowText  ( (HWND) lParam, sz, sizeof sz - 1);
 			   if (strcmp (sGuiSettings.szWorkingDirectory, sz)!=0)
 			   {
-				   if ( IsValidDirectory (sz) )  
+				   if ( IsValidDirectory (sz) )
 				   {
 						strcpy (sGuiSettings.szWorkingDirectory, sz);
 						PostMessage (hWnd, WM_TFTP_CHG_WORKING_DIR, 0, 0);
-						CMsgBox (hWnd, "New base directory : %s", "Tftpd32", MB_OK, sz);
+						CMsgBox (hWnd, "新的根目录：%s", "Tftpd64", MB_OK, sz);
 		   		   }
-				   else 
+				   else
 				   {
 					   PostMessage (hWnd, WM_ESC_EDITBOX, 0, lParam);
-					   CMsgBox (hWnd, "Invalid Directory : %s", "Tftpd32", MB_OK | MB_ICONEXCLAMATION, sz);
+					   CMsgBox (hWnd, "无效目录：%s", "Tftpd64", MB_OK | MB_ICONEXCLAMATION, sz);
 				   }
 			   } // text has been modified
 		  }
@@ -791,13 +791,13 @@ int       Rc;
 		  break;
 
 
-#ifdef OLD_CODE          
+#ifdef OLD_CODE
        ////////////////////////////////
        // Sent by IP address background window
        case WM_ADD_IP_CB :
            if ( (void *) lParam!=NULL )    HostEntry = * (struct hostent *) lParam;
            Rc = FillCBLocalIP (GetDlgItem (hWnd, IDC_CB_IP), TRUE, sGuiSettings.szLocalIP);
-           SetDlgItemText (hWnd, IDC_TXT_ADDRESS, Rc>=2 ? "Server interface" : "Server interfaces" );
+           SetDlgItemText (hWnd, IDC_TXT_ADDRESS, "服务器接口" );
            // Settings button can be safely allowed
            Button_Enable (GetDlgItem (hWnd, IDC_SETTINGS_BUTTON), TRUE);
            break;
@@ -836,7 +836,7 @@ int       Rc;
             }
             break;
 
-            
+
        // request message
 /*       case WM_SIZE :
             if (wParam==SIZE_MINIMIZED)
@@ -859,26 +859,26 @@ int       Rc;
          {HWND hChildWnd;
 #ifdef STANDALONE_EDITION
             if ( GuiIsActiveTFTPTransfer (hWnd) )
-                if (CMsgBox (hWnd, "Cancel current transfer ?", APPLICATION, MB_ICONQUESTION | MB_OKCANCEL) == IDCANCEL)
+                if (CMsgBox (hWnd, "是否取消当前传输？", APPLICATION, MB_ICONQUESTION | MB_OKCANCEL) == IDCANCEL)
                     return FALSE;
 #endif
             // send stop message to services
              hChildWnd = GetWindow (hWnd, GW_CHILD);
              do
-             { 
-				 PostMessage (hChildWnd, WM_CLOSE, 0, 0); 
+             {
+				 PostMessage (hChildWnd, WM_CLOSE, 0, 0);
 			 }
              while ( (hChildWnd=GetNextWindow (hChildWnd, GW_HWNDNEXT) ) != NULL);
 	      } // end of hClidWnd
-#ifdef STANDALONE_EDITION             
-			 LogToMonitor ("------- stopping services\n");            
+#ifdef STANDALONE_EDITION
+			 LogToMonitor ("------- stopping services\n");
              Gui_StopAllServices (sService);
              closesocket (sService);
 			 Sleep (200);
-		     LogToMonitor ("------ services stopped\n");            
+		     LogToMonitor ("------ services stopped\n");
 #endif
              // Save window pos and size
-             // To be comment out to create a new Tftpd32-Portable version 
+             // To be comment out to create a new Tftpd32-Portable version
              Tftpd32SaveWindowPos (hWnd);
 
             TrayMessage (hWnd, NIM_DELETE, hIcon, TASKTRAY_ID, WM_NOTIFYTASKTRAY);
@@ -952,7 +952,7 @@ HWND hPrevWnd;
     else // Call previous session back
     {
        if (hPrevWnd == NULL)
-          MessageBox (NULL, "Tftpd32 is already running", APPLICATION, MB_OK | MB_ICONSTOP);
+          MessageBox (NULL, "Tftpd64 已经在运行", APPLICATION, MB_OK | MB_ICONSTOP);
        else
        {
           SetForegroundWindow (hPrevWnd);
@@ -971,7 +971,7 @@ int Ark=0, peerVer=0;
 	{
 	    // connect to console, service may have passed port
 		// through sSguiSettings structure
-		sService = TcpConnect (szHost, 
+		sService = TcpConnect (szHost,
 							   "tftpd32",
 							   AF_INET,
 							   sGuiSettings.uConsolePort==0 ? TFTPD32_TCP_PORT : sGuiSettings.uConsolePort);
@@ -980,28 +980,28 @@ int Ark=0, peerVer=0;
 	while (Ark++<=3 && sService==INVALID_SOCKET);
 
 	if (sService != INVALID_SOCKET) LogToMonitor ("connected to console\n");
-	else 
-	{  
-		CMsgBox (NULL, "Can't connect to the service\nError %d (%s)", 
-				 APPLICATION, 
-				 MB_OK, 
+	else
+	{
+		CMsgBox (NULL, "无法连接到服务\n错误 %d（%s）",
+				 APPLICATION,
+				 MB_OK,
 				 GetLastError (),
 				 LastErrorText ());
 		return 0;
 	}
 
 
-// // Verify Versions 
-    lstrcpy (sGuiSettings.szConsolePwd, DFLT_CONSOLE_PWD);	
+// // Verify Versions
+    lstrcpy (sGuiSettings.szConsolePwd, DFLT_CONSOLE_PWD);
     if (g_VERSION == SERVICE_EDITION_VALUE)
          GetEnvironmentVariable (TFTP_PWD, sGuiSettings.szConsolePwd, sizeof sGuiSettings.szConsolePwd);
 
-    Rc = TcpExchangeChallenge (  sService, 
-		                         0xF3271, 
-							     CURRENT_PROTOCOL_VERSION,  
+    Rc = TcpExchangeChallenge (  sService,
+		                         0xF3271,
+							     CURRENT_PROTOCOL_VERSION,
 							   & peerVer,
 							     sGuiSettings.szConsolePwd);
-    if ( Rc != TCP4U_SUCCESS ) 
+    if ( Rc != TCP4U_SUCCESS )
     {SOCKADDR_STORAGE Stg;
 	 int len = sizeof Stg;
 	 char szServ [NI_MAXSERV];
@@ -1010,28 +1010,28 @@ int Ark=0, peerVer=0;
 		getpeername (sService, (struct sockaddr *) & Stg, & len);
 		getnameinfo ((struct sockaddr *) & Stg, len, NULL, 0, szServ, sizeof szServ, NI_NUMERICSERV);
 
-		switch (Rc) 
+		switch (Rc)
 		{
 			case TCP4U_TIMEOUT :
 				wsprintf (szErr, "Timeout waiting for service to answer");
 				break;
 			case TCP4U_BAD_AUTHENT :
-				wsprintf (szErr, 
+				wsprintf (szErr,
 					      "Bad Password : Port %d was not used\nby a valid Tftpd32 application or service",
 						  szServ);
 				break;
 			case TCP4U_VERSION_ERROR :
 				// peer is service edition, but standard edition is started instead of gui
 				if (peerVer < CURRENT_PROTOCOL_VERSION_BASE)
-					wsprintf (  szErr, 
+					wsprintf (  szErr,
 					           "Tftpd32 is running as a service\n\nUse Tftpd32_gui.exe in order to monitor it\ninstead of tftp32.exe");
 				else if ( (peerVer & 0xFFFF) > (CURRENT_PROTOCOL_VERSION & 0xFFFF) )
-					wsprintf (  szErr, 
+					wsprintf (  szErr,
 					          "Background service version is %d\nwhich is more recent than current console (%d)",
 					            peerVer & 0xFFFF,
 							    CURRENT_PROTOCOL_VERSION & 0xFFFF );
-				else 
-					wsprintf (  szErr, 
+				else
+					wsprintf (  szErr,
 					          "Background service version is %d\nwhich is older than current console (%d)",
 					            peerVer & 0xFFFF,
 							    CURRENT_PROTOCOL_VERSION & 0xFFFF );
@@ -1055,15 +1055,15 @@ LogToMonitor ( "GUI Version check OK\n" );             // permament listening so
 	// services should be started : ask settings and what is started
      Gui_AskTFTPSettings (sService);
 //	 Gui_GetMessage (NULL, sService, TRUE, C_TFTP_RPLY_SETTINGS);
-     Gui_AskDHCPSettings (sService); 
+     Gui_AskDHCPSettings (sService);
 //	 Gui_GetMessage (NULL, sService, TRUE, C_DHCP_RPLY_SETTINGS);
 	 Gui_RequestRunningServices (sService);
 //	 Gui_GetMessage (NULL, sService, TRUE, C_REPLY_GET_SERVICES);
 #ifdef SERVICE_EDITION
 	 Gui_RequestFullReport (sService);
 #endif
-return 1;     
-} // InitsConsoleConnection 
+return 1;
+} // InitsConsoleConnection
 
 
 
@@ -1115,5 +1115,5 @@ INITCOMMONCONTROLSEX  InitCtrls;
     CloseHandle (myMutEx);
 
 return 1;
-} // GuiMain 
+} // GuiMain
 

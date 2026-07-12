@@ -10,7 +10,7 @@
 
 #include "headers.h"
 
-#define TOOLBAR_HEIGHT  0        // pas de fen�tre Toolbar
+#define TOOLBAR_HEIGHT  0        // pas de fen�tre Toolbar
 
 
 // The tabs
@@ -80,10 +80,10 @@ tResize [] =
     { IDC_CLIENT_REMOTEFILE,     59,  80, 104,  12,    2,  3,  5,  0, TAB_TFTP_CLIENT },
 	// display #block during transfer
     { IDC_CLIENT_BLOCK,           6, 115,  55,  18,    1,  6,  0,  0, TAB_TFTP_CLIENT },
-    { IDC_TXT_CLIENTBLOCKSIZE,   11,  94,  44,  10,    1,  4,  0,  0, TAB_TFTP_CLIENT },  
-    { IDC_CB_DATASEG,            59,  94,  46,  12,    2,  4,  3,  0, TAB_TFTP_CLIENT },  
+    { IDC_TXT_CLIENTBLOCKSIZE,   11,  94,  44,  10,    1,  4,  0,  0, TAB_TFTP_CLIENT },
+    { IDC_CB_DATASEG,            59,  94,  46,  12,    2,  4,  3,  0, TAB_TFTP_CLIENT },
 
-    { IDC_CLIENT_BROWSE,        170,  66,  17,  12,    8,  2,  1,  0, TAB_TFTP_CLIENT },  
+    { IDC_CLIENT_BROWSE,        170,  66,  17,  12,    8,  2,  1,  0, TAB_TFTP_CLIENT },
     //   { IDC_CLIENT_FULL_PATH,      95,  94,  94,  12,    0,  0,  0,  0, 0 },  // suppressed
     { IDC_CLIENT_GET_BUTTON,     60, 110,  25,  12,    3,  6,  1,  0, TAB_TFTP_CLIENT },
     { IDC_CLIENT_SEND_BUTTON,    90, 110,  25,  12,    4,  6,  1,  0, TAB_TFTP_CLIENT },
@@ -143,7 +143,7 @@ int  InflateX, InflateY;       // tenth
       MapDialogRect (hDlgWnd, & SizeInit);
       MapDialogRect (hDlgWnd, & RectMinMax);
       MapDialogRect (hDlgWnd, & RectTftpClient);
-   } 
+   }
 
   if (bInit)
         MoveWindow (hDlgWnd, SizeInit.left, SizeInit.top, SizeInit.right, SizeInit.bottom, FALSE);
@@ -193,12 +193,12 @@ static  struct S_TabCtrlData
 	int   status;
 } tTabCtrlData [] =
 {
-	ONGLET_TFTP_SERVER,   "Tftp Server" ,  TFTPD32_TFTP_SERVER,	   SERVICE_STOPPED,
-	ONGLET_TFTP_CLIENT,   "Tftp Client",   TFTPD32_TFTP_CLIENT,    SERVICE_STOPPED,
-	ONGLET_DHCP_SERVER,   "DHCP server",   TFTPD32_DHCP_SERVER,    SERVICE_STOPPED,
-	ONGLET_SYSLOG_SERVER, "Syslog server", TFTPD32_SYSLOG_SERVER,  SERVICE_STOPPED,
-	ONGLET_SNTP_SERVER,   "SNTP server",   TFTPD32_SNTP_SERVER,    SERVICE_STOPPED,
-	ONGLET_DNS_SERVER,    "DNS server",    TFTPD32_DNS_SERVER,     SERVICE_STOPPED,
+	ONGLET_TFTP_SERVER,   "TFTP 服务器" ,  TFTPD32_TFTP_SERVER,	   SERVICE_STOPPED,
+	ONGLET_TFTP_CLIENT,   "TFTP 客户端",   TFTPD32_TFTP_CLIENT,    SERVICE_STOPPED,
+	ONGLET_DHCP_SERVER,   "DHCP 服务器",   TFTPD32_DHCP_SERVER,    SERVICE_STOPPED,
+	ONGLET_SYSLOG_SERVER, "Syslog 服务器", TFTPD32_SYSLOG_SERVER,  SERVICE_STOPPED,
+	ONGLET_SNTP_SERVER,   "SNTP 服务器",   TFTPD32_SNTP_SERVER,    SERVICE_STOPPED,
+	ONGLET_DNS_SERVER,    "DNS 服务器",    TFTPD32_DNS_SERVER,     SERVICE_STOPPED,
 	ONGLET_EVENTS_VIEWER, "Log viewer",    TFTPD32_NONE,           SERVICE_STOPPED,
 };  // tTabCtrlData
 
@@ -207,15 +207,15 @@ static  struct S_TabCtrlData
 static int TR_ChgZOrder (HWND hDlgWnd, HWND   hTabWnd)
 {
 int Ark;
-// Ordonated list of the Client Controls 
-static const int tTftpClientCtrl [] = 
-{ 
+// Ordonated list of the Client Controls
+static const int tTftpClientCtrl [] =
+{
     IDC_CLIENT_HOST, IDC_CLIENT_PORT, IDC_CLIENT_LOCALFILE, IDC_CLIENT_REMOTEFILE,
     IDC_CLIENT_GET_BUTTON, IDC_CLIENT_SEND_BUTTON
-};  
+};
 	SetWindowPos (hTabWnd, HWND_BOTTOM, 0,0,0,0, SWP_NOMOVE|SWP_NOSIZE);
     for ( Ark=SizeOfTab (tTftpClientCtrl) ; Ark>0 ; Ark-- )
-	    SetWindowPos ( GetDlgItem (hDlgWnd, tTftpClientCtrl [Ark-1]), 
+	    SetWindowPos ( GetDlgItem (hDlgWnd, tTftpClientCtrl [Ark-1]),
 		               HWND_TOP, 0,0,0,0, SWP_NOMOVE|SWP_NOSIZE );
 return Ark;
 } // TR_ChgZOrder
@@ -230,11 +230,11 @@ HWND   hTabWnd = GetDlgItem (hDlgWnd, IDC_TAB_OPTION);
 // Ark will point on the tTabCtrlData tab entry, nOnglet the position of the tab
 int    nOnglet, Ark;
 
-	// Find position of the tab item 
-	for ( Ark = 0, nOnglet = 0;  
-		  Ark < SizeOfTab (tTabCtrlData) &&  tTabCtrlData[Ark].service!=nService ; 
+	// Find position of the tab item
+	for ( Ark = 0, nOnglet = 0;
+		  Ark < SizeOfTab (tTabCtrlData) &&  tTabCtrlData[Ark].service!=nService ;
 		  Ark++ )
-		  if (tTabCtrlData[Ark].status == SERVICE_RUNNING) 
+		  if (tTabCtrlData[Ark].status == SERVICE_RUNNING)
 			  nOnglet++;
 	if (tTabCtrlData[Ark].service!=nService)
 	{
@@ -258,7 +258,7 @@ int    nOnglet, Ark;
 	if (nStatus == SERVICE_STOPPED &&  tTabCtrlData[Ark].status == SERVICE_RUNNING)
 	{
 		tTabCtrlData[Ark].status = SERVICE_STOPPED;
-        TabCtrl_DeleteItem(hTabWnd, nOnglet);	
+        TabCtrl_DeleteItem(hTabWnd, nOnglet);
 	}
 
     // First available tab is selected
@@ -342,5 +342,5 @@ TC_ITEM TabCtrlItem;
    // retrieve index of array tTabCtrlData
    for (Ark=0 ; Ark<SizeOfTab (tTabCtrlData) && TabCtrlItem.lParam!=tTabCtrlData[Ark].tab; Ark++);
 return Ark>=SizeOfTab (tTabCtrlData) ? 0 : tTabCtrlData[Ark].service;
-} // TR_GetCurrentTab 
+} // TR_GetCurrentTab
 

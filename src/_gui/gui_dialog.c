@@ -28,7 +28,7 @@ int dummy;
 static bInit=FALSE;
 static CRITICAL_SECTION CriticalSection;
 
-		if (!bInit) 
+		if (!bInit)
 		{int Rc;
 			Rc = InitializeCriticalSectionAndSpinCount( & CriticalSection, 0x00000400);
 			assert (Rc);
@@ -38,14 +38,14 @@ static CRITICAL_SECTION CriticalSection;
 
 		EnterCriticalSection (& CriticalSection);
 
-	    hLog = CreateFile ( "C:\\temp\\tftpd32_debug.txt", 
-							GENERIC_WRITE, 
+	    hLog = CreateFile ( "C:\\temp\\tftpd32_debug.txt",
+							GENERIC_WRITE,
 							FILE_SHARE_READ,	// permit read operations
-							NULL, 
+							NULL,
 							OPEN_ALWAYS,		// open or create
 							FILE_ATTRIBUTE_NORMAL,
 							NULL );
-		if (hLog==INVALID_HANDLE_VALUE) 
+		if (hLog==INVALID_HANDLE_VALUE)
 			  OutputDebugString ("unable to open debug log file");
 		// stop if file has not been opened
 		assert (hLog!=INVALID_HANDLE_VALUE);
@@ -128,7 +128,7 @@ int Rc;
     LogToMonitor ("GUI Stopping TFTP service\n");
     Rc = SendMsg (sService, C_TFTP_TERMINATE, "", 1);
 return Rc;
-} // Gui_StopTftpService 
+} // Gui_StopTftpService
 
 int Gui_StopDhcpService (SOCKET sService)
 {
@@ -167,7 +167,7 @@ int Gui_AskDHCPSettings (SOCKET sService)
 int Rc;
     LogToMonitor ("GUI Ask DHCP settings\n");
     Rc = SendMsg (sService, C_DHCP_RRQ_SETTINGS, "", 1);
-return Rc;    
+return Rc;
 } // Gui_AskDHCPSettings
 
 int Gui_AskTFTPSettings (SOCKET sService)
@@ -175,7 +175,7 @@ int Gui_AskTFTPSettings (SOCKET sService)
 int Rc;
     LogToMonitor ("GUI Ask TFTP settings\n");
     Rc = SendMsg (sService, C_TFTP_RRQ_SETTINGS, "", 1);
-return Rc;    
+return Rc;
 } // Gui_AskTFTPSettings
 
 int Gui_ChangeWorkingDirectory (SOCKET sService, const char *szNewDir)
@@ -183,7 +183,7 @@ int Gui_ChangeWorkingDirectory (SOCKET sService, const char *szNewDir)
 int Rc;
     LogToMonitor ("GUI Set working directory to %s\n", szNewDir);
     Rc = SendMsg (sService, C_TFTP_CHG_WORKING_DIR, szNewDir, lstrlen (szNewDir)+1);
-return Rc;    
+return Rc;
 } // Gui_ChangeWorkingDirectory
 
 int Gui_SaveSettings (SOCKET sService, struct S_Tftpd32Settings *pset)
@@ -191,31 +191,31 @@ int Gui_SaveSettings (SOCKET sService, struct S_Tftpd32Settings *pset)
 int Rc;
     LogToMonitor ("Saving global Settings\n");
     Rc = SendMsg (sService, C_TFTP_WRQ_SETTINGS, pset, sizeof *pset);
-return Rc;        
-} // Gui_SaveSettings 
+return Rc;
+} // Gui_SaveSettings
 
 int Gui_SaveDhcpSettings (SOCKET sService, struct S_DHCP_Param *pset)
 {
 int Rc;
     LogToMonitor ("Saving DHCP Settings\n");
     Rc = SendMsg (sService, C_DHCP_WRQ_SETTINGS, pset, sizeof *pset);
-return Rc;        
-} // Gui_SaveSettings 
+return Rc;
+} // Gui_SaveSettings
 
 int Gui_RequestWorkingDir (SOCKET sService)
 {
 int Rc;
     LogToMonitor ("Requesting Working Directory\n");
     Rc = SendMsg (sService, C_RRQ_WORKING_DIR, "", 1);
-return Rc;        
-} // Gui_RequestWorkingDir 
+return Rc;
+} // Gui_RequestWorkingDir
 
 int Gui_RequestRunningServices (SOCKET sService)
 {
 int Rc;
     LogToMonitor ("Requesting Running Services\n");
     Rc = SendMsg (sService, C_RRQ_GET_SERVICES, "", 1);
-return Rc;        
+return Rc;
 } // Gui_RequestRunningServices
 
 int Gui_RequestIPInterfaces (SOCKET sService)
@@ -223,7 +223,7 @@ int Gui_RequestIPInterfaces (SOCKET sService)
 int Rc;
     LogToMonitor ("Requesting list of IP interfaces\n");
     Rc = SendMsg (sService, C_RRQ_GET_INTERFACES, "", 1);
-return Rc;        
+return Rc;
 } // Gui_RequestIPInterfaces
 
 int Gui_RequestListDirectory (SOCKET sService)
@@ -231,15 +231,15 @@ int Gui_RequestListDirectory (SOCKET sService)
 int Rc;
     LogToMonitor ("Requesting Directory Content\n");
     Rc = SendMsg (sService, C_RRQ_DIRECTORY_CONTENT, "", 1);
-return Rc;        
-} // Gui_RequestWorkingDir 
+return Rc;
+} // Gui_RequestWorkingDir
 
 ////////////////////////////////////////////
 // Messages receivd FROM the services
 ////////////////////////////////////////////
 
 #ifdef OLD_CODE
-CRITICAL_SECTION CriticalSection; 
+CRITICAL_SECTION CriticalSection;
 static int bDone=0;
 
    if (!bDone)     // Initialize the critical section one time only.
@@ -257,28 +257,28 @@ struct S_TftpGui *pTftpGui;
 
     pTftpGui = calloc (1, sizeof *pTftpGui);
     pTftpGui->dwTransferId = pTrf->dwTransferId;
-    if (sGuiSettings.bProgressBar)      
+    if (sGuiSettings.bProgressBar)
             pTftpGui->hGaugeWnd = Gui_CreateGaugeWindow (hMainWnd, pTftpGui);
     pTftpGui->stat = pTrf->stat;
-#ifdef MSVC    
+#ifdef MSVC
     pTftpGui->filename = _strdup (pTrf->szFile);
-#else    
+#else
     pTftpGui->filename = strdup (pTrf->szFile);
-#endif    
+#endif
     pTftpGui->opcode = pTrf->opcode;
     pTftpGui->stg_addr = pTrf->from_addr;
 
-    pTftpGui->next = pTftpGuiFirst;    
+    pTftpGui->next = pTftpGuiFirst;
     // places the leaf at the head of the structure
     pTftpGuiFirst = pTftpGui;
 
    Gui_TftpReporting (GetDlgItem (hMainWnd, IDC_LV_TFTP), pTftpGuiFirst);
 
 
-return 0;    
+return 0;
 } // GuiNewTrf
 
-// terminates a transfer 
+// terminates a transfer
 static int GuiTFTPEnd (HWND hMainWnd, struct S_TftpTrfEnd *pTrf)
 {
 struct S_TftpGui *pTftpGui, *pTftpPrev;
@@ -290,9 +290,9 @@ struct S_TftpGui *pTftpGui, *pTftpPrev;
           pTftpGui = pTftpGui->next )
                 pTftpPrev = pTftpGui;
 	// in the standalone edition, the structure has been created by this
-	// very process. 
+	// very process.
 #ifdef STANDALONE_EDITION
-    if (pTftpGui == NULL) 
+    if (pTftpGui == NULL)
 	{
 		OutputDebugString ("transfert not found");
 		return 0;
@@ -302,19 +302,19 @@ struct S_TftpGui *pTftpGui, *pTftpPrev;
 	if (pTftpGui==NULL)  return 0;
 #endif
 
-	
+
 	pTftpGui->stat = pTrf->stat;
     Gui_TftpReporting (GetDlgItem (hMainWnd, IDC_LV_TFTP), pTftpGuiFirst);
 
-	// detach leaf 
+	// detach leaf
     if (pTftpPrev != NULL)  pTftpPrev->next = pTftpGui->next ;
     else                    pTftpGuiFirst   = pTftpGui->next ;
 
 	// now we can play with the leaf : it belongs no more to the linked list
-	// update stat 
+	// update stat
 	// pTftpGui->stat = pTrf->stat;
     // Gui_TftpReporting (GetDlgItem (hMainWnd, IDC_LV_TFTP), pTftpGuiFirst);
-    
+
     // close gauge window
     if (pTftpGui->hGaugeWnd != NULL)
         PostMessage (pTftpGui->hGaugeWnd, WM_CLOSE, 0, 0);
@@ -326,8 +326,8 @@ struct S_TftpGui *pTftpGui, *pTftpPrev;
 	// recall TftpReporting : it will notice the process
     Gui_TftpReporting (GetDlgItem (hMainWnd, IDC_LV_TFTP), pTftpGuiFirst);
 
-	
-return 0;    
+
+return 0;
  } // GuiTFTPEnd
 
 
@@ -335,7 +335,7 @@ static int GuiTFTPStat (struct subStats *pTrf, time_t dNow)
 {
 struct S_TftpGui *pTftpGui;
     // search mathing internal structure
-    for ( pTftpGui=pTftpGuiFirst ; 
+    for ( pTftpGui=pTftpGuiFirst ;
           pTftpGui!=NULL && pTftpGui->dwTransferId != pTrf->dwTransferId ;
           pTftpGui = pTftpGui->next );
     if (pTftpGui == NULL) return -1;
@@ -344,7 +344,7 @@ struct S_TftpGui *pTftpGui;
     if (pTftpGui->hGaugeWnd != NULL)       Gui_UpdateGaugeWindow (pTftpGui, dNow);
     time (& pTftpGui->stat.dLastUpdate) ;
 
-return 0;    
+return 0;
 } // GuiTFTPStat
 
 // Verify working directory has been changed
@@ -352,7 +352,7 @@ static int Gui_VerifyWorkingDirectory (HWND hWnd, const char *szDir)
 {
    TftpDir_AddEntry (GetDlgItem (hWnd, IDC_CB_DIR), szDir);
    if (lstrcmp (sGuiSettings.szWorkingDirectory, szDir)!=0)
-       CMsgBox (hWnd, "Directory has not been changed", APPLICATION, MB_OK | MB_ICONHAND);
+       CMsgBox (hWnd, "目录未更改", APPLICATION, MB_OK | MB_ICONHAND);
 return 0;
 }  //      Gui_VerifyWorkingDirectory
 
@@ -406,7 +406,7 @@ LogToMonitor ("GUI: receiving %d stats\n", pmsg->u.trf_stat.nbTrf);
 LogToMonitor ("GUI: receiving new DHCP lease\n", pmsg->u.trf_stat.nbTrf);
                 DhcpRefresh_ListView ( pmsg->u.dhcp_lease.nb, pmsg->u.dhcp_lease.l );
                 break;
-                
+
             case C_TFTP_RPLY_SETTINGS :
 LogToMonitor ("GUI: receive TFTP settings\n");
                 sGuiSettings = pmsg->u.tftp_settings;
@@ -417,7 +417,7 @@ LogToMonitor ("GUI: receive TFTP settings\n");
 					 TR_ChgTabControl (hWnd, TFTPD32_TFTP_CLIENT, SERVICE_RUNNING);
 				}
 #endif
-  			   TR_ChgTabControl (hWnd, TFTPD32_TFTP_CLIENT, 
+  			   TR_ChgTabControl (hWnd, TFTPD32_TFTP_CLIENT,
 								 sGuiSettings.uServices & TFTPD32_TFTP_CLIENT ? SERVICE_RUNNING : SERVICE_STOPPED);
                 break;
 
@@ -448,14 +448,14 @@ LogToMonitor ("GUI: Receive running services (%04X)", pmsg->u.uServices);
 
             case C_SYSLOG :
 LogToMonitor ("GUI: receive syslog\n");
-                AddSyslogItem ( GetDlgItem (hWnd, IDC_LB_SYSLOG), 
-                                pmsg->u.syslog_msg.from, 
+                AddSyslogItem ( GetDlgItem (hWnd, IDC_LB_SYSLOG),
+                                pmsg->u.syslog_msg.from,
                                 pmsg->u.syslog_msg.txt );
                 break;
-            
+
 			case C_REPLY_GET_INTERFACES :
 LogToMonitor ("GUI: receive IP address notification\n");
-				ChangeIPAddress (hWnd, 
+				ChangeIPAddress (hWnd,
 					             & pmsg->u.address );
 			    break;
 
@@ -468,7 +468,7 @@ LogToMonitor ("GUI: receive end of init notifications\n");
 LogToMonitor ("GUI: receive remote directory\n");
                 OpenNewDialogBox (hWnd,
                                   IDD_DIALOG_SHDIR,
-                                  (DLGPROC) ShDirProc, 
+                                  (DLGPROC) ShDirProc,
                                   (LPARAM) & pmsg->u.dir,
                                   NULL);
                 break;
@@ -476,7 +476,7 @@ LogToMonitor ("GUI: receive remote directory\n");
 			case C_DNS_NEW_ENTRY :
 LogToMonitor ("GUI: receive new DNS entry\n");
 				// A DNS request
-                AddDNSItem ( GetDlgItem (hWnd, IDC_LB_DNS), 
+                AddDNSItem ( GetDlgItem (hWnd, IDC_LB_DNS),
 					  	     pmsg->u.dns.name,
 						     pmsg->u.dns.ipv4,
 							 pmsg->u.dns.ipv6 );
@@ -491,11 +491,11 @@ LogToMonitor ("GUI: new service %d status %d\n", pmsg->u.chg.service, pmsg->u.ch
             default :
 LogToMonitor ("GUI received unknown message %d, length %d\n", pmsg->type, Rc);
                 break;
-            
+
         }
     } // if Rc>0
   } // do until error, or msgtype ok (if blocking)
   while ( Rc>0 &&  bBlocking && (nMsgType!=pmsg->type && nMsgType>0) );
-return Rc;        
+return Rc;
 } // GuiGetMessage
 

@@ -30,25 +30,25 @@ static HANDLE    hTftpClientSemaphore;
 static struct S_TftpClient
 {
     unsigned char opcode;           // TFTP_RRQ ou TFTP_WRQ
-    char szFile [256];              // nom du fichier � transf�rer
+    char szFile [256];              // nom du fichier � transf�rer
     char szDestFile [256];          // nom du fichier en remote
     char szHost [256];              // adresse du serveur
-    unsigned char BufSnd [MAXPKTSIZE];     // dernier datagram �mis
-    unsigned char BufRcv [MAXPKTSIZE];     // dernier datagram re�u
+    unsigned char BufSnd [MAXPKTSIZE];     // dernier datagram �mis
+    unsigned char BufRcv [MAXPKTSIZE];     // dernier datagram re�u
 	SOCKADDR_STORAGE  saFrom;      // Server address
     int           nPort;           // port pour la connexion (0 -> default)
-    DWORD         nToSend;         // nombre de caract�res � envoyer
-    DWORD         nRcvd;           // nombre de caract�res re�us
+    DWORD         nToSend;         // nombre de caract�res � envoyer
+    DWORD         nRcvd;           // nombre de caract�res re�us
     SOCKET        s;                // socket de communication
-    BOOL          bConnected;       // socket "connect�e"
+    BOOL          bConnected;       // socket "connect�e"
     HANDLE        hFile;            // Handler du fichier local
-    DWORD         nCount;           // nombre de block �mis/re�us
+    DWORD         nCount;           // nombre de block �mis/re�us
     DWORD         nRetransmit;      // nombre de retransmissions
     DWORD         dwTimeout;        // Timeout en 1000e de secondes
     time_t        StartTime;        // Horodatage
     time_t        dLastUpdate;
     __int64       qwFileSize;
-    DWORD         nTotRetrans;       // retransmissions compl�tes
+    DWORD         nTotRetrans;       // retransmissions compl�tes
     BOOL          bBreak;           // break has been selected
     DWORD         nPktSize;
     BOOL          bMultiFile;        // several files are to be transferred
@@ -66,13 +66,13 @@ enum { TFTP_NOTCONNECTED = FALSE, TFTP_CONNECTED };
 static struct S_BlkSize
 {
   char  szBlkSize [8];
-} 
-tBlkSize [] = 
-{ 
+}
+tBlkSize [] =
+{
   {"Default"}, {"128"},   {"512"},   {"1024"},   {"1468"},  // 1468 = 1500 (Eth) - 20 (IP) - 8 (UDP) - 4 (TFTP)
   {"2048"},    {"4096"},  {"8192"},  {"16384"}, {"32768"},
   {"65536"}
-}; 
+};
 
 
 
@@ -81,7 +81,7 @@ tBlkSize [] =
 
 
 ///////////////////////////////////////////////////////
-// End of transfer : 
+// End of transfer :
 ///////////////////////////////////////////////////////
 static void StopTransfer (void)
 {
@@ -141,7 +141,7 @@ char     szBuf [256];
     // Semaphore released
     ReleaseSemaphore (hTftpClientSemaphore, 1, NULL);
 
-    if (! sTC.bMultiFile)  
+    if (! sTC.bMultiFile)
     {char szMD5 [33];
      int Ark;
      for (Ark=0 ; Ark<16; Ark++)
@@ -157,7 +157,7 @@ char     szBuf [256];
             );
         CMsgBox (hTftpClientWnd, szBuf, APPLICATION, MB_OK | MB_ICONINFORMATION);
    } // one transfer --> display stats
- else 
+ else
   {
       sTC.dwMultiFileBlk += sTC.nCount;
       sTC.dwMultiFile++;
@@ -191,7 +191,7 @@ char *p; // beginning of file
           p++;
        }
        else  p = sTC.szFile;
-    } 
+    }
     lstrcpy (& sTC.BufSnd [sTC.nToSend], p),          sTC.nToSend += lstrlen (p) + 1;
     lstrcpy (& sTC.BufSnd [sTC.nToSend], "octet"),    sTC.nToSend += sizeof "octet";
    // szBlkSize not set to Default..
@@ -232,12 +232,12 @@ char             szPort[NI_MAXSERV];
 	Hints.ai_socktype = SOCK_DGRAM;
 	Hints.ai_protocol = IPPROTO_UDP;
 
-	// first use port given as parameter, 
+	// first use port given as parameter,
 	if (sTC.nPort==0)
 		  lstrcpy (szPort, "tftp");
 	else
 	{
-		 wsprintf (szPort, "%d", sTC.nPort), 	
+		 wsprintf (szPort, "%d", sTC.nPort),
 		 Hints.ai_flags    = AI_NUMERICSERV;
 	}
     Rc = getaddrinfo (sTC.szHost, szPort, & Hints, &ai );
@@ -248,21 +248,21 @@ char             szPort[NI_MAXSERV];
 		Rc = getaddrinfo (sTC.szHost, DEFAULT_TFTP_PORT, & Hints, &ai );
 	}
 	if (Rc!=0)
-        return BadEndOfTransfer ("Host is unknown or invalid. Error %d", GetLastError());
+        return BadEndOfTransfer ("主机未知或无效。错误 %d", GetLastError());
     sTC.s = socket( ai->ai_family,ai->ai_socktype, ai->ai_protocol ) ;
 	if (sTC.s == INVALID_SOCKET)
 	{
 		freeaddrinfo (ai);
-        return BadEndOfTransfer ( "Can't create client socket.\nError code %d (%s)", 
+        return BadEndOfTransfer ( "Can't create client socket.\nError code %d (%s)",
 			                      WSAGetLastError (), LastErrorText());
 	}
-    
-    // since remote port will change do not use either bind or connect 
+
+    // since remote port will change do not use either bind or connect
 	Rc = sendto (sTC.s, sTC.BufSnd, sTC.nToSend , 0, ai->ai_addr, ai->ai_addrlen );
 	if (Rc == SOCKET_ERROR)
 	{
 		freeaddrinfo (ai);
-        return BadEndOfTransfer  ("can not send data packet.\n%s\nError code %d (%s)", 
+        return BadEndOfTransfer  ("can not send data packet.\n%s\nError code %d (%s)",
                                   "Tftp server may have been stopped",
                                   WSAGetLastError (), LastErrorText());
 	}
@@ -285,8 +285,8 @@ int              Rc;
     tps = (struct    tftphdr *) sTC.BufSnd;
 
     // parse options
-    pOpt = tpr->th_stuff ;  
-    while (pOpt - tpr->th_stuff < TFTP_SEGSIZE  && *pOpt!=0 ) 
+    pOpt = tpr->th_stuff ;
+    while (pOpt - tpr->th_stuff < TFTP_SEGSIZE  && *pOpt!=0 )
     {
     // find value string (next word) do not use strlen since string is possibly not 0 terminated
     for (pValue = pOpt  ; pValue - tpr->th_stuff < TFTP_SEGSIZE   &&   *pValue != 0 ; pValue++);
@@ -303,7 +303,7 @@ int              Rc;
        } // option Tsize
 
        if (IS_OPT (pOpt, TFTP_OPT_BLKSIZE))
-       {    // prendre la valeur 
+       {    // prendre la valeur
          sTC.nPktSize = atoi (pValue);
 #ifdef JKKLLKJLKJLKLKJKLLKJ
       // If read -> send a ack of block #0
@@ -319,7 +319,7 @@ int              Rc;
 
        if (IS_OPT (pOpt, TFTP_OPT_PORT))
 	   {char szServ[NI_MAXSERV];
-		  getnameinfo ( (LPSOCKADDR) & sTC.saFrom, sizeof sTC.saFrom, 
+		  getnameinfo ( (LPSOCKADDR) & sTC.saFrom, sizeof sTC.saFrom,
 					    NULL, 0, szServ, sizeof szServ, NI_NUMERICSERV);
 		 LogToMonitor ("Port value is %s should be changed to %s", szServ, pValue);
 
@@ -334,8 +334,8 @@ int              Rc;
 		 LogToMonitor ("re-connect returns %d (%d)", Rc, GetLastError ());
 	   }
 
-      pOpt = pValue + lstrlen (pValue) + 1; 
-      
+      pOpt = pValue + lstrlen (pValue) + 1;
+
     }     // next option
 return TRUE;
 } // TftpProcessOACK
@@ -389,7 +389,7 @@ LARGE_INTEGER large_filesize;
                                  FILE_ATTRIBUTE_ARCHIVE | FILE_FLAG_SEQUENTIAL_SCAN ,
                                  NULL );
             if (sTC.hFile == INVALID_HANDLE_VALUE)
-                 return BadEndOfTransfer ("Error opening file %s for reading\nreturn code is %d (%s)", sTC.szFile, GetLastError (), LastErrorText() );
+                 return BadEndOfTransfer ("打开文件 %s 进行读取时出错\n返回代码为 %d（%s）", sTC.szFile, GetLastError (), LastErrorText() );
 
             GetFileSizeEx (sTC.hFile, &large_filesize);
 			sTC.qwFileSize = large_filesize.QuadPart;
@@ -405,7 +405,7 @@ LARGE_INTEGER large_filesize;
                                  NULL );
             if (    sTC.hFile==INVALID_HANDLE_VALUE
                  && GetLastError()==ERROR_FILE_EXISTS
-                 && CMsgBox (hTftpClientWnd, "File exists, overwrite it ?", APPLICATION, MB_YESNOCANCEL) == IDYES )
+                 && CMsgBox (hTftpClientWnd, "文件已存在，是否覆盖？", APPLICATION, MB_YESNOCANCEL) == IDYES )
             {
                sTC.hFile = CreateFile ( sTC.szFile,
                                      GENERIC_WRITE,
@@ -415,7 +415,7 @@ LARGE_INTEGER large_filesize;
                                      FILE_ATTRIBUTE_ARCHIVE | FILE_FLAG_SEQUENTIAL_SCAN ,
                                      NULL );
                if (sTC.hFile == INVALID_HANDLE_VALUE)
-                  return BadEndOfTransfer ("Error opening file %s for writing\nreturn code is %d (%s)", sTC.szFile, GetLastError (), LastErrorText() );
+                  return BadEndOfTransfer ("打开文件 %s 进行写入时出错\n返回代码为 %d（%s）", sTC.szFile, GetLastError (), LastErrorText() );
           }
              break;
         } //switch opcode
@@ -439,7 +439,7 @@ DWORD dwTotalPktPerCent;
        sTC.dLastUpdate = dNow;
        dwTotalPktPerCent = (DWORD)(sTC.qwFileSize / 100 / sTC.nPktSize);
        if (dwTotalPktPerCent > 0)  // do not divide by zero
-               SendDlgItemMessage ( GetParent(hTftpClientWnd), 
+               SendDlgItemMessage ( GetParent(hTftpClientWnd),
                                     IDC_CLIENT_PROGRESS, PBM_SETPOS,
                                     sTC.nCount / dwTotalPktPerCent,
                                     0);
@@ -455,13 +455,13 @@ static int Handle_VM_Command (HWND hWnd, WPARAM wParam, LPARAM lParam)
 int     wItem = (int) LOWORD (wParam);
 HWND  hParentWnd = GetParent (hWnd);
 char  szCBTxt [128];
-OPENFILENAME OpenFileName; 
+OPENFILENAME OpenFileName;
 char szCurDir[MAX_PATH];
 
    switch ( wItem )
    {
       case IDC_CLIENT_SEND_BUTTON :
-      case IDC_CLIENT_GET_BUTTON  :          
+      case IDC_CLIENT_GET_BUTTON  :
           // fill sTC structure
           time (& sTC.StartTime);
           sTC.dwTimeout = TFTP_TIMEOUT * 1000;
@@ -475,7 +475,7 @@ char szCurDir[MAX_PATH];
           // init MD5 computation
           MD5Init (& sTC.m.ctx);
 
-          // r�cup�rer les valeurs
+          // r�cup�rer les valeurs
               sTC.opcode = wItem==IDC_CLIENT_GET_BUTTON ? TFTP_RRQ : TFTP_WRQ;
           GetDlgItemText (hParentWnd, IDC_CLIENT_HOST, sTC.szHost, sizeof sTC.szHost);
           GetDlgItemText (hParentWnd, IDC_CLIENT_LOCALFILE, sTC.szFile, sizeof sTC.szFile);
@@ -487,16 +487,16 @@ char szCurDir[MAX_PATH];
 		  }
 
           ComboBox_GetText (GetDlgItem (hParentWnd, IDC_CB_DATASEG), szCBTxt, sizeof szCBTxt);
- 
+
          // STC.nPort set to 0 on error
          sTC.nPort = GetDlgItemInt (hParentWnd, IDC_CLIENT_PORT, NULL, FALSE);
          // datagram size. May be modified by an OACK message
-         sTC.nPktSize = TFTP_SEGSIZE; 
+         sTC.nPktSize = TFTP_SEGSIZE;
 
           if (sTC.szHost[0]==0 || sTC.szFile[0]==0)
-                CMsgBox (hWnd, "Fields Host and File should be given.", APPLICATION, MB_OK | MB_ICONHAND);
+                CMsgBox (hWnd, "必须填写主机和文件字段。", APPLICATION, MB_OK | MB_ICONHAND);
           else
-              if (    TftpCliOpenFile ()   
+              if (    TftpCliOpenFile ()
                &&  TftpSendConnect (szCBTxt, ISDLG_CHECKED(hParentWnd,IDC_CLIENT_FULL_PATH))  )
               {int Rc;
                   EnableWindow (GetDlgItem (hParentWnd, IDC_CLIENT_SEND_BUTTON), FALSE);
@@ -537,7 +537,7 @@ char szCurDir[MAX_PATH];
         OpenFileName.lCustData         = 0;
         OpenFileName.Flags             = 0;
 
-       if (GetOpenFileName (&OpenFileName))  
+       if (GetOpenFileName (&OpenFileName))
              SetDlgItemText (hParentWnd, IDC_CLIENT_LOCALFILE, sTC.szFile);
        //else CMsgBox (hParentWnd, "GetOpenFailed raison %d", "bad", MB_OK, CommDlgExtendedError());
        SetCurrentDirectory (szCurDir);
@@ -560,14 +560,14 @@ LRESULT CALLBACK TftpClientFileNameProc (HWND hWnd, UINT message, WPARAM wParam,
 {
 char szFileName [MAX_PATH];
 static HANDLE hDrop;
-static int    nAmount, Ark; 
+static int    nAmount, Ark;
 
     switch (message)
    {
       case WM_TIMER :
                 // is previous transfer terminated
              if (WaitForSingleObject (hTftpClientSemaphore, 0) == WAIT_OBJECT_0)
-                {       
+                {
                    if (! sTC.bBreak && ++Ark<nAmount)
                  {
                       DragQueryFile (hDrop, Ark, szFileName, MAX_PATH-1);
@@ -581,12 +581,12 @@ static int    nAmount, Ark;
                  {
                       DragFinish (hDrop);
                         KillTimer (hWnd, wParam);
-                      CMsgBox (hWnd, "%d file%s fully transferred in %d block%s and %d retransmission%s", "Tftpd32", MB_OK, 
+                      CMsgBox (hWnd, "%d file%s fully transferred in %d block%s and %d retransmission%s", "Tftpd32", MB_OK,
                               sTC.dwMultiFile, PLURAL(sTC.dwMultiFile),
-                              sTC.dwMultiFileBlk, PLURAL(sTC.dwMultiFileBlk), 
-                               sTC.nTotRetrans, PLURAL(sTC.nTotRetrans)); 
+                              sTC.dwMultiFileBlk, PLURAL(sTC.dwMultiFileBlk),
+                               sTC.nTotRetrans, PLURAL(sTC.nTotRetrans));
                        sTC.bBreak = sTC.bMultiFile = FALSE;
-                       sTC.nTotRetrans = sTC.dwMultiFileBlk = sTC.dwMultiFile = 0 ; 
+                       sTC.nTotRetrans = sTC.dwMultiFileBlk = sTC.dwMultiFile = 0 ;
                       ReleaseSemaphore (hTftpClientSemaphore, 1, NULL);
                       break;
                  }
@@ -598,34 +598,34 @@ static int    nAmount, Ark;
             hDrop = (HANDLE) wParam;
            nAmount = DragQueryFile (hDrop, -1, szFileName, MAX_PATH);
          // multi files mode : only if field Host has been filled
-           if (   nAmount>=2 
+           if (   nAmount>=2
              && GetDlgItemText (GetParent (hWnd), IDC_CLIENT_HOST, sTC.szHost, sizeof sTC.szHost) > 0)
           {
-              if (CMsgBox (hWnd, 
-                         "Upload (Put) %d files to host ?", 
-                        "Tftpd32", 
+              if (CMsgBox (hWnd,
+                         "Upload (Put) %d files to host ?",
+                        "Tftpd32",
                          MB_ICONQUESTION | MB_YESNOCANCEL,
                           nAmount)==IDYES)
              {
                       sTC.bMultiFile = TRUE;
-                     sTC.dwMultiFileBlk=sTC.dwMultiFile=0 ; 
+                     sTC.dwMultiFileBlk=sTC.dwMultiFile=0 ;
                         Ark=-1 ;
 
                       if (SetTimer (hWnd, ID_CLIENT_TRANSFER, 1000, NULL)==0)
-                                CMsgBox (hWnd, "Create timer failed", "Tftpd32", MB_OK);
+                                CMsgBox (hWnd, "创建计时器失败", "Tftpd64", MB_OK);
 
               } // User do not cancel MessageBox warning
          } // multi files have been dropped
          else
            {
-              // only one file selected : just put its name into control 
+              // only one file selected : just put its name into control
                 DragQueryFile (hDrop, 0, szFileName, MAX_PATH);
                 SetWindowText (hWnd, szFileName);
               DragFinish (hDrop);
             }
           break;
      default : break;
-           
+
    }
 return CallWindowProc (fEditBoxProc, hWnd, message, wParam, lParam);
 } // TftpClientFileNameProc
@@ -666,7 +666,7 @@ HWND            hCBWnd, hParentWnd;
        ComboBox_SetCurSel (hCBWnd, 0);
 
        // uncheck "Send full path to server"
-      SendDlgItemMessage (hParentWnd, IDC_CLIENT_FULL_PATH, BM_SETCHECK, BST_UNCHECKED, 0);   
+      SendDlgItemMessage (hParentWnd, IDC_CLIENT_FULL_PATH, BM_SETCHECK, BST_UNCHECKED, 0);
 
       // edittext IDC_CLIENT_FILE will accept dropped file (works only because it is on the top in Z-Order
        DragAcceptFiles (GetDlgItem (hParentWnd, IDC_CLIENT_LOCALFILE), TRUE);
@@ -694,13 +694,13 @@ LogToMonitor ("GUI: Closing Tftp Client");
          break;
 
       //////////////////////
-      // Download : fichier envoy� par le serveur
+      // Download : fichier envoy� par le serveur
      case WM_CLIENT_DATA :
         // WSAAsyncSelect (sTC.s, hWnd, 0, 0);  A SUPPRIMER
         KillTimer(hWnd, wParam);
         if (sTC.bBreak) return FALSE;
         sTC.nRcvd = 0;
-        // On est reveill� par un message re�u
+        // On est reveill� par un message re�u
         tpr = (struct tftphdr *) sTC.BufRcv;
         if (WSAGETSELECTEVENT(lParam) == FD_READ)
         {
@@ -734,8 +734,8 @@ LogToMonitor ("GUI: Closing Tftp Client");
              default :
                  return BadEndOfTransfer ("Server sent illegal opcode %d", htons (tpr->th_opcode));
           } // switch opcode
-        } // il y a un message � recevoir
-        // La comparaison marche si le paquet est le bon ou une r�p�tition du pr�c�dent message
+        } // il y a un message � recevoir
+        // La comparaison marche si le paquet est le bon ou une r�p�tition du pr�c�dent message
         if ( htons (tpr->th_block) == (unsigned short) sTC.nCount)
         {
            if (sTC.nRetransmit)  sTC.nTotRetrans ++;
@@ -744,7 +744,7 @@ LogToMonitor ("GUI: Closing Tftp Client");
             send (sTC.s, sTC.BufSnd, sTC.nToSend, 0);
             SetTimer (hWnd, WM_CLIENT_DATA, sTC.dwTimeout, NULL);
         }
-      // sTC.nRcvd ne peut �tre inf�rieur que si on a re�u un block
+      // sTC.nRcvd ne peut �tre inf�rieur que si on a re�u un block
         if (  htons (tpr->th_opcode)==TFTP_DATA
           &&  sTC.nRcvd!=0
            && sTC.nRcvd < sTC.nPktSize + TFTP_DATA_HEADERSIZE)
@@ -757,7 +757,7 @@ LogToMonitor ("GUI: Closing Tftp Client");
      case WM_CLIENT_ACK :
         KillTimer(hWnd, wParam);
        if (sTC.bBreak  ||  sTC.s==INVALID_SOCKET) return FALSE;
-       
+
        // socket not closed by StopTransfer
         tpr = (struct tftphdr *) sTC.BufRcv;
         if ( WSAGETSELECTEVENT(lParam) == FD_READ )
@@ -786,9 +786,9 @@ LogToMonitor ("GUI: Closing Tftp Client");
                                   return TransferOK (dNow);
                             else  return BadEndOfTransfer ("Error in reading file.\nError code is %d (%s)", GetLastError(), LastErrorText());
                        }
-                       if (sTC.nRcvd == 0) // EOF 
+                       if (sTC.nRcvd == 0) // EOF
                         {
-                          if (sTC.nToSend < TFTP_DATA_HEADERSIZE + sTC.nPktSize) 
+                          if (sTC.nToSend < TFTP_DATA_HEADERSIZE + sTC.nPktSize)
                                 return TransferOK (dNow);
                       }
                       sTC.nCount++;
@@ -802,7 +802,7 @@ LogToMonitor ("GUI: Closing Tftp Client");
              default :
                    return BadEndOfTransfer ("Server sent illegal opcode %d", htons (tpr->th_opcode));
             } // switch opcode
-        } // il y a un message � recevoir
+        } // il y a un message � recevoir
 
         // Timeout or ack of previous block
         else if ( htons (tpr->th_block) == (unsigned short) (sTC.nCount-1) )
@@ -810,7 +810,7 @@ LogToMonitor ("GUI: Closing Tftp Client");
            if (sTC.nRetransmit)  sTC.nTotRetrans ++;
            if (sTC.nRetransmit++ > TFTP_RETRANSMIT)
                 return BadEndOfTransfer ("Timeout while waiting ack block #%d", sTC.nCount);
-            // une possibilit� : on est au dernier message et le serveur TFTP n'a pas acquitt�
+            // une possibilit� : on est au dernier message et le serveur TFTP n'a pas acquitt�
             // --> on renvoie, mais sur Timeout, on signale un transfert OK
             if (sTC.nToSend < TFTP_DATA_HEADERSIZE + sTC.nPktSize  &&  sTC.nRetransmit<TFTP_RETRANSMIT)
                 return TransferOK (dNow);

@@ -1,0 +1,69 @@
+name: Build Tftpd64 Simplified Chinese
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-x64:
+    name: Build Release x64
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Add MSBuild to PATH
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Release x64
+        shell: pwsh
+        run: |
+          msbuild tftpd32.sln `
+            /m `
+            /t:Rebuild `
+            /p:Configuration=Release `
+            /p:Platform=x64 `
+            /p:PreferredToolArchitecture=x64
+
+      - name: Prepare portable package
+        shell: pwsh
+        run: |
+          $sourceExe = "ARTS/BIN/Release/tftpd32.x64.exe"
+          if (-not (Test-Path -LiteralPath $sourceExe)) {
+            throw "Build output not found: $sourceExe"
+          }
+
+          New-Item -ItemType Directory -Force -Path "artifact/tftpd64_portable_zh-CN" | Out-Null
+          Copy-Item -LiteralPath $sourceExe -Destination "artifact/tftpd64_portable_zh-CN/tftpd64.exe"
+          Copy-Item -LiteralPath "installers/tftpd32.ini" -Destination "artifact/tftpd64_portable_zh-CN/tftpd32.ini"
+          Copy-Item -LiteralPath "doc-help/tftpd32.chm" -Destination "artifact/tftpd64_portable_zh-CN/tftpd32.chm"
+          Copy-Item -LiteralPath "installers/EUPL-EN.pdf" -Destination "artifact/tftpd64_portable_zh-CN/EUPL-EN.pdf"
+
+      - name: Verify x64 executable
+        shell: pwsh
+        run: |
+          $exe = "artifact/tftpd64_portable_zh-CN/tftpd64.exe"
+          $bytes = [System.IO.File]::ReadAllBytes($exe)
+          $peOffset = [BitConverter]::ToInt32($bytes, 0x3c)
+          $machine = [BitConverter]::ToUInt16($bytes, $peOffset + 4)
+          if ($machine -ne 0x8664) {
+            throw ("Unexpected PE machine type: 0x{0:X4}" -f $machine)
+          }
+          Write-Host "Verified PE32+ x64 executable: $exe"
+
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: tftpd64-zh-CN-exe
+          path: artifact/tftpd64_portable_zh-CN/tftpd64.exe
+          if-no-files-found: error
+
+      - name: Upload portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: tftpd64-portable-zh-CN
+          path: artifact/tftpd64_portable_zh-CN
+          if-no-files-found: error

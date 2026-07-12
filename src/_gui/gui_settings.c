@@ -27,9 +27,9 @@
 
 
 #ifdef _M_X64
-#  define TFTPD_SETTINGS_TITLE   "Tftpd64: Settings"
+#  define TFTPD_SETTINGS_TITLE   "Tftpd64：设置"
 #else
-#  define TFTPD_SETTINGS_TITLE   "Tftpd32: Settings"
+#  define TFTPD_SETTINGS_TITLE   "Tftpd32：设置"
 #endif
 
 
@@ -66,9 +66,9 @@ static struct S_Show
 }
 tResize [] =
 {
-	// GLOBAL 
+	// GLOBAL
 	{	IDC_GRP_GLOBAL,              6, 36,228, 86,   TAB_SETTINGS_GLOBAL,  },
-	{	IDC_CHECK_TFTP_SERVER,      14, 48, 60, 10,   TAB_SETTINGS_GLOBAL,  },    
+	{	IDC_CHECK_TFTP_SERVER,      14, 48, 60, 10,   TAB_SETTINGS_GLOBAL,  },
 	{	IDC_CHECK_TFTP_CLIENT,      14, 60, 60, 10,   TAB_SETTINGS_GLOBAL,  },
 	{	IDC_CHECK_SNTP_SERVER,      14, 72, 60, 10,   TAB_SETTINGS_GLOBAL,  },
 	{	IDC_CHECK_SYSLOG_SERVER,    14, 84, 60, 10,   TAB_SETTINGS_GLOBAL,  },
@@ -155,7 +155,7 @@ tResize [] =
     {   IDC_DHCP_ADDOPTION_NB,     75, 185, 20,   10, TAB_SETTINGS_DHCP,  },
     {   IDC_DHCP_ADDOPTION_VALUE,  95, 185,135,   10, TAB_SETTINGS_DHCP,  },
     // {   IDC_DHCP_OK,              165,  44, 20,   85, TAB_SETTINGS_DHCP,  },
-	
+
 	// SYSLOG
 	{	IDC_GRP_SYSLOG,             6, 33,228, 70,   TAB_SETTINGS_SYSLOG,  },
 	{	IDC_CHECK_PIPE_SYSLOG,     14, 44,200, 19,   TAB_SETTINGS_SYSLOG,  },
@@ -211,10 +211,10 @@ static const struct S_TabSettingsCtrlData
 tTabSettingsCtrlData [] =
 {
 	ONGLET_SETTINGS_GLOBAL,  "GLOBAL",   "default",
-	ONGLET_SETTINGS_TFTP,    "TFTP",     "tftp server",
-	ONGLET_SETTINGS_DHCP,    "DHCP",     "dhcp server",
+	ONGLET_SETTINGS_TFTP,    "TFTP",     "TFTP 服务器",
+	ONGLET_SETTINGS_DHCP,    "DHCP",     "DHCP 服务器",
 	ONGLET_SETTINGS_SYSLOG,  "SYSLOG",   "syslog server",
-	ONGLET_SETTINGS_DNS,     "DNS",      "dns relay",
+	ONGLET_SETTINGS_DNS,     "DNS",      "DNS 中继",
 };  // tTabCtrlData
 static int bInit=FALSE;
 
@@ -230,7 +230,7 @@ static int bInit=FALSE;
     // code is really not optimized, but it is working
     // and since it is called only once...
     TabCtrlItem.mask = TCIF_TEXT | TCIF_PARAM   ;
-    
+
 	for (nOnglet = 0; nOnglet < SizeOfTab(tTabSettingsCtrlData) ; nOnglet++)
 	{
 		    TabCtrlItem.pszText = tTabSettingsCtrlData[nOnglet].name;
@@ -242,7 +242,7 @@ static int bInit=FALSE;
     for (Ark=0 ; Ark<SizeOfTab(tResize) ; Ark++)
     {
         MoveWindow (GetDlgItem (hDlgWnd, tResize[Ark].idCtrl),
-                    tResize[Ark].x, 
+                    tResize[Ark].x,
 					tResize[Ark].y,
                     tResize[Ark].width,
                     tResize[Ark].height,
@@ -275,11 +275,11 @@ char        sz [32];
 
 
      // DHCP part imported from gui_bootd_settings. Do not check if not enabled
-	 if (ISDLG_CHECKED (hWnd, IDC_CHECK_DHCP_SERVER))  
+	 if (ISDLG_CHECKED (hWnd, IDC_CHECK_DHCP_SERVER))
 	 {
 		 if (Gui_DHCPSaveConfig (hWnd))
 			   PostMessage (GetParent (hWnd), WM_SAVE_DHCP_SETTINGS, 0, 0);
-		 else 
+		 else
 			 return FALSE;
 	 }
 		   // Save Settings
@@ -314,7 +314,7 @@ char        sz [32];
         }
         sNewSettings.bSyslogPipe = ISDLG_CHECKED (hWnd, IDC_CHECK_PIPE_SYSLOG);
 
-        // DHCP options 
+        // DHCP options
         if (ISDLG_CHECKED (hWnd, IDC_CHECK_LOCALIP_DHCP))
 		{char *p;
              ComboBox_GetText (GetDlgItem(hWnd, IDC_CB_LOCALIP_DHCP), sNewSettings.szDHCPLocalIP , sizeof sNewSettings.szDHCPLocalIP );
@@ -350,8 +350,8 @@ char        sz [32];
 		sNewSettings.bReduceTFTPPath = ISDLG_CHECKED (hWnd, IDC_REDUCE_PATH);
 		sNewSettings.bVirtualRoot= ISDLG_CHECKED (hWnd, IDC_CHECK_VROOT);
         sNewSettings.bPXECompatibility = ISDLG_CHECKED (hWnd, IDC_CHECK_PXE);
-		
-        // S�curit� sur l'acc�s
+
+        // S�curit� sur l'acc�s
         if (ISDLG_CHECKED (hWnd, IDC_CHECK_TFTPLOCALIP))
              ComboBox_GetText (GetDlgItem(hWnd, IDC_CB_TFTPLOCALIP), sNewSettings.szTftpLocalIP, sizeof sNewSettings.szTftpLocalIP);
         else sNewSettings.szTftpLocalIP [0] = 0;
@@ -360,7 +360,7 @@ char        sz [32];
 
 		// hide controls
   //      Settings_ChangeTabControl (hWnd);
-		
+
 		// parse the string, lcc stdio lib does not handle the format syntax %d%*[-:]
         if (   sscanf_s (sz, "%d:%d", & sNewSettings.nTftpLowPort, & sNewSettings.nTftpHighPort) != 2
             && sscanf_s (sz, "%d-%d", & sNewSettings.nTftpLowPort, & sNewSettings.nTftpHighPort) != 2 )
@@ -368,7 +368,7 @@ char        sz [32];
         // validate data
         if (sNewSettings.Timeout==0  ||  sNewSettings.Retransmit==0  || sNewSettings.Port==0)
         {
-            MY_WARNING ("TFTP: Timeouts and Ports should be numerical and can not be 0");
+            MY_WARNING ("TFTP：超时和端口必须为非零数字");
             return FALSE;
         }
 
@@ -379,16 +379,16 @@ char        sz [32];
         {
             if (IsValidDirectory (sNewSettings.szBaseDirectory) )
             {HWND hCBWnd = GetDlgItem (GetParent(hWnd), IDC_CB_DIR);
-                  GetFullPathName ( sNewSettings.szBaseDirectory, 
+                  GetFullPathName ( sNewSettings.szBaseDirectory,
                                     sizeof szBrowsePath,
-                                    szBrowsePath, 
+                                    szBrowsePath,
                                     NULL );
                   TftpDir_AddEntry (hCBWnd, szBrowsePath);
-                  lstrcpy (sNewSettings.szWorkingDirectory, sNewSettings.szBaseDirectory); 
+                  lstrcpy (sNewSettings.szWorkingDirectory, sNewSettings.szBaseDirectory);
                   // transfer to daemon
                   PostMessage (hWnd, WM_TFTP_CHG_WORKING_DIR, 0, 0);
             }
-            else   MY_WARNING ("TFTP: Can not change directory");
+            else   MY_WARNING ("TFTP：无法更改目录");
         }
 
      // some change need a restart
@@ -408,11 +408,11 @@ return TRUE;
 } // ReadNewSettings
 
 
-// Helper functions which takes input from IP combo box and outputs 
+// Helper functions which takes input from IP combo box and outputs
 // to TFTP/DHCP settings combo box
 
 // to be moved into global header
-struct S_If 
+struct S_If
 {
 	char  *descr;
 	char  *addr;
@@ -482,7 +482,7 @@ void FormMain_OnClose(HWND hwnd)
 BOOL FormMain_OnInitDialog(HWND hWnd, HWND hwndFocus, LPARAM lParam)
 {
 	// Set the window name to either tftpd32 or tftpd64
-	SetWindowText (hWnd, TFTPD_SETTINGS_TITLE); 
+	SetWindowText (hWnd, TFTPD_SETTINGS_TITLE);
 
     Settings_InitTabControl (hWnd);
 
@@ -499,7 +499,7 @@ BOOL FormMain_OnInitDialog(HWND hWnd, HWND hwndFocus, LPARAM lParam)
      CHECK_DLG_IF (hWnd, IDC_CHECK_DNS_SERVER,   sGuiSettings.uServices  & TFTPD32_DNS_SERVER);
      CHECK_DLG_IF (hWnd, IDC_CHECK_SNTP_SERVER,  sGuiSettings.uServices  & TFTPD32_SNTP_SERVER);
 	 // IPv6
-	 CHECK_DLG_IF (hWnd, IDC_CHECK_IPv6,         sGuiSettings.bIPv6); 
+	 CHECK_DLG_IF (hWnd, IDC_CHECK_IPv6,         sGuiSettings.bIPv6);
      // Syslog Save option
      CHECK_DLG_IF (hWnd, IDC_CHECK_SAVE_SYSLOG, sGuiSettings.szSyslogFile[0]!=0);
      SetDlgItemText (hWnd, IDC_SYSLOG_FILE, sGuiSettings.szSyslogFile);
@@ -553,7 +553,7 @@ BOOL FormMain_OnInitDialog(HWND hWnd, HWND hwndFocus, LPARAM lParam)
      CHECK_DLG_IF (hWnd, IDC_CHECK_TFTPLOCALIP, sGuiSettings.szTftpLocalIP[0]!=0);
      ComboBox_Enable (GetDlgItem (hWnd, IDC_CB_TFTPLOCALIP), ISDLG_CHECKED (hWnd, IDC_CHECK_TFTPLOCALIP) );
 
-     // Fen�tre d'anticipation
+     // Fen�tre d'anticipation
      CHECK_DLG_IF (hWnd, IDC_CHECK_WINSIZE, sGuiSettings.WinSize>0);
      Edit_Enable (GetDlgItem (hWnd, IDC_WINSIZE), sGuiSettings.WinSize > 0);
      // local ports
@@ -563,7 +563,7 @@ BOOL FormMain_OnInitDialog(HWND hWnd, HWND hwndFocus, LPARAM lParam)
           SetDlgItemText (hWnd, IDC_LOCAL_PORTS, sz);
      }
 
-	// DHCP 
+	// DHCP
 	 Gui_LoadDHCPConfig (hWnd);
 
      CenterChildWindow (hWnd, CCW_VISIBLE);
@@ -601,9 +601,9 @@ char        szBrowsePath [MAX_PATH];
            if (!   (   ISDLG_CHECKED (hWnd, IDC_CHECK_TFTP_SERVER)
                      || ISDLG_CHECKED (hWnd, IDC_CHECK_TFTP_CLIENT)
                      || ISDLG_CHECKED (hWnd, IDC_CHECK_SYSLOG_SERVER)
-                     || ISDLG_CHECKED (hWnd, IDC_CHECK_DHCP_SERVER) 
-                     || ISDLG_CHECKED (hWnd, IDC_CHECK_DNS_SERVER) 
-                     || ISDLG_CHECKED (hWnd, IDC_CHECK_SNTP_SERVER) 
+                     || ISDLG_CHECKED (hWnd, IDC_CHECK_DHCP_SERVER)
+                     || ISDLG_CHECKED (hWnd, IDC_CHECK_DNS_SERVER)
+                     || ISDLG_CHECKED (hWnd, IDC_CHECK_SNTP_SERVER)
                     )
             )
            {
@@ -656,7 +656,7 @@ char        szBrowsePath [MAX_PATH];
              if (CMsgBox (hWnd, RESET_DEFAULT_TEXT, "Tftpd32", MB_YESNOCANCEL | MB_ICONQUESTION) == IDYES)
              {
                  PostMessage (GetParent (hWnd), WM_DESTROY_SETTINGS, 0, 0);  // destroy all Keys
-                 MY_WARNING ("Settings entries have been deleted.\nYou have to restart Tftpd32 in order to use the new specifications");
+                 MY_WARNING ("设置项已删除。\n必须重新启动 Tftpd64 才能应用新设置");
                  EndDialog (hWnd, 0);         // and exit window -> do not save in reg
              }
              break;
